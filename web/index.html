@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#4f5bd5">
+  <meta name="color-scheme" content="light">
+  <title>LanRoom</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234f5bd5'/%3E%3Cpath d='M16 20h32a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H32l-9 8v-8h-7a4 4 0 0 1-4-4V24a4 4 0 0 1 4-4z' fill='%23fff'/%3E%3Ccircle cx='24' cy='32' r='2.6' fill='%234f5bd5'/%3E%3Ccircle cx='32' cy='32' r='2.6' fill='%234f5bd5'/%3E%3Ccircle cx='40' cy='32' r='2.6' fill='%234f5bd5'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- 启动中 -->
+  <section id="view-loading" class="screen center">
+    <div class="brand-block">
+      <div class="logo-badge">
+        <svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><path fill="currentColor" d="M5 4h14a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-6.2L8 21.4V18H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3zm4 5.2a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zm3 0a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zm3 0a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z"/></svg>
+      </div>
+      <h1 class="brand-name">LanRoom</h1>
+      <p class="muted">正在准备你的局域网房间…</p>
+      <div class="spinner" aria-label="加载中"></div>
+    </div>
+  </section>
+
+  <!-- 通用入口页 -->
+  <section id="view-landing" class="screen center hidden">
+    <div class="brand-block card compact-card">
+      <div class="logo-badge">
+        <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path fill="currentColor" d="M5 4h14a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-6.2L8 21.4V18H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3zm4 5.2a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zm3 0a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zm3 0a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z"/></svg>
+      </div>
+      <h1 class="brand-name">LanRoom</h1>
+      <p class="landing-lead">局域网里的临时房间：发文字、发图片、传文件。</p>
+      <p class="muted landing-hint">请使用房主提供的二维码或邀请链接加入。无需注册、无需登录、无需安装 App。</p>
+      <p id="landing-extra" class="small muted hidden"></p>
+    </div>
+  </section>
+
+  <!-- 加入页 -->
+  <section id="view-join" class="screen center hidden">
+    <form id="join-form" class="brand-block card compact-card" autocomplete="off">
+      <div class="logo-badge">
+        <svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path fill="currentColor" d="M5 4h14a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-6.2L8 21.4V18H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3zm4 5.2a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zm3 0a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zm3 0a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z"/></svg>
+      </div>
+      <h1 class="brand-name">加入 LanRoom 房间</h1>
+      <p class="muted">填个昵称就能进入，留空会自动生成。</p>
+      <label class="field-label" for="join-nickname">昵称</label>
+      <input id="join-nickname" class="text-input" type="text" maxlength="24" placeholder="例如：小明" autocomplete="off" enterkeyhint="go">
+      <p id="join-error" class="form-error hidden" role="alert"></p>
+      <button id="join-submit" class="btn primary block" type="submit">进入房间</button>
+      <p class="fineprint">进入即表示你的设备会获得一个本地凭证，用于下次自动识别；房主可以对设备禁言或移出房间。</p>
+    </form>
+  </section>
+
+  <!-- 结束/被移出/服务停止 -->
+  <section id="view-ended" class="screen center hidden">
+    <div class="brand-block card compact-card">
+      <div id="ended-icon" class="ended-icon">
+        <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+      </div>
+      <h1 id="ended-title" class="brand-name small-title">房间已关闭</h1>
+      <p id="ended-message" class="muted"></p>
+      <p id="ended-hint" class="fineprint"></p>
+    </div>
+  </section>
+
+  <!-- 聊天主界面 -->
+  <section id="view-chat" class="chat-view hidden">
+    <header class="chat-header">
+      <div class="header-brand" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M5 4h14a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-6.2L8 21.4V18H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3zm4 5.2a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zm3 0a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zm3 0a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z"/></svg>
+      </div>
+      <div class="header-title">
+        <h1 id="room-title">LanRoom</h1>
+        <p id="conn-status" class="conn-status">连接中…</p>
+      </div>
+      <div class="header-actions">
+        <button id="btn-announcement" class="btn header-btn announce-btn hidden" type="button" title="查看聊天室公告" aria-label="查看聊天室公告">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M16 9V4h1V2H7v2h1v5c0 1.1-.6 2.1-1.5 2.7L5 13v2h6v6l1 1 1-1v-6h6v-2l-1.5-1.3C16.6 11.1 16 10.1 16 9z"/></svg>
+          <span class="announce-label">公告</span>
+          <span id="announce-dot" class="announce-dot hidden" aria-hidden="true"></span>
+        </button>
+        <button id="btn-online" class="btn ghost header-btn" type="button" title="查看在线成员" aria-label="查看在线成员">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-3.3 0-6 1.8-6 4v1h12v-1c0-2.2-2.7-4-6-4zm7.5-2.2a3.2 3.2 0 1 0-1.4-6.1 5.9 5.9 0 0 1 1.4 6.1zm2.1 2.3c-1 0-1.9.3-2.7.8 1.3 1 2.1 2.4 2.1 4.1v1h3v-1c0-2.2-1.1-4.9-2.4-4.9z"/></svg>
+          <span class="online-label">在线</span><span id="online-count" class="count-pill">0</span>
+        </button>
+        <button id="btn-admin" class="btn primary header-btn hidden" type="button" title="房主控制台" aria-label="房主控制台">
+          <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M12 2l8 4v6c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6l8-4zm0 2.2L6 7v5c0 4 2.6 7 6 8.2 3.4-1.2 6-4.2 6-8.2V7l-6-2.8zm-1.1 10.9l-2.7-2.7 1.4-1.4 1.3 1.3 4-4 1.4 1.4-5.4 5.4z"/></svg>
+          <span>管理</span>
+        </button>
+      </div>
+    </header>
+
+    <div id="conn-banner" class="banner warn hidden" role="status">
+      <span id="conn-banner-text">连接已断开，正在重连…</span>
+    </div>
+
+    <main id="chat-main" class="chat-main">
+      <div id="messages-wrap" class="messages-wrap">
+        <div id="load-more-wrap" class="load-more-wrap hidden">
+          <button id="btn-load-more" class="btn tiny" type="button">加载更早的消息</button>
+        </div>
+        <div id="messages" class="messages" aria-live="polite"></div>
+        <div id="empty-chat" class="empty-chat hidden">
+          <div class="empty-icon">
+            <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="currentColor" d="M5 4h14a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-6.2L8 21.4V18H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3zm4 5.2a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zm3 0a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zm3 0a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z"/></svg>
+          </div>
+          <p class="empty-title">还没有消息</p>
+          <p class="muted small">发条消息打个招呼，或者直接拖拽文件、图片到这里。</p>
+        </div>
+        <div id="drop-overlay" class="drop-overlay hidden">
+          <div class="drop-inner">松开鼠标，发送文件</div>
+        </div>
+      </div>
+    </main>
+
+    <div id="muted-banner" class="banner danger hidden" role="status"></div>
+
+    <footer class="composer-wrap">
+      <div id="upload-queue" class="upload-queue hidden"></div>
+      <div class="composer">
+        <button id="btn-attach" class="icon-btn attach-btn" type="button" title="发送图片、视频或文件" aria-label="发送图片、视频或文件">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M16.5 6.5v9.2a4.5 4.5 0 0 1-9 0V7a3 3 0 0 1 6 0v8.2a1.5 1.5 0 0 1-3 0V8h-1.6v7.2a3.1 3.1 0 0 0 6.2 0V7a4.6 4.6 0 0 0-9.2 0v8.7a6.1 6.1 0 0 0 12.2 0V6.5h-1.6z"/></svg>
+        </button>
+        <textarea id="msg-input" class="msg-input" rows="1" maxlength="2000" placeholder="输入消息…" aria-label="输入消息"></textarea>
+        <button id="btn-send" class="send-btn" type="button" title="发送" aria-label="发送">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M3.4 20.4l17.6-8.4L3.4 3.6 3.3 10l11 2-11 2z"/></svg>
+        </button>
+      </div>
+      <input id="media-input" type="file" accept="image/*,video/*" multiple hidden>
+      <input id="file-input" type="file" multiple hidden>
+      <div class="composer-hint" id="composer-hint">Enter 发送 · Shift+Enter 换行 · 支持拖拽/粘贴文件</div>
+    </footer>
+  </section>
+
+  <!-- 遮罩 -->
+  <div id="backdrop" class="backdrop hidden"></div>
+
+  <!-- 公告弹层（零高度占用） -->
+  <div id="announcement-backdrop" class="sheet-backdrop hidden"></div>
+  <div id="announcement-sheet" class="sheet announce-sheet hidden" role="dialog" aria-modal="true" aria-labelledby="announcement-sheet-title">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="announce-sheet-head">
+      <div class="announcement-pin" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M16 9V4h1V2H7v2h1v5c0 1.1-.6 2.1-1.5 2.7L5 13v2h6v6l1 1 1-1v-6h6v-2l-1.5-1.3C16.6 11.1 16 10.1 16 9z"/></svg>
+      </div>
+      <div class="announce-sheet-headtext">
+        <h3 id="announcement-sheet-title" class="announce-sheet-title">聊天室公告</h3>
+        <p class="announce-sheet-sub">置顶公告 · 所有成员可见</p>
+      </div>
+      <button id="announcement-sheet-x" class="icon-btn" type="button" aria-label="关闭公告">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M18.3 5.7L12 12l6.3 6.3-1.4 1.4L10.6 13.4 4.3 19.7 2.9 18.3 9.2 12 2.9 5.7l1.4-1.4 6.3 6.3 6.3-6.3z" transform="translate(0.6 0.6) scale(0.95)"/></svg>
+      </button>
+    </div>
+    <div id="announcement-sheet-text" class="announce-sheet-text"></div>
+    <div class="announce-sheet-actions">
+      <button id="announcement-sheet-edit" class="btn primary hidden" type="button">编辑公告</button>
+      <button id="announcement-sheet-close" class="btn" type="button">关闭</button>
+    </div>
+  </div>
+
+  <!-- 移动端附件选择面板 -->
+  <div id="attach-backdrop" class="sheet-backdrop hidden"></div>
+  <div id="attach-sheet" class="sheet hidden" role="dialog" aria-modal="true" aria-labelledby="attach-sheet-title">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <h3 id="attach-sheet-title" class="sheet-title">发送到房间</h3>
+    <div class="sheet-options">
+      <button id="pick-media" class="sheet-option" type="button">
+        <span class="sheet-option-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="21" height="21"><path fill="currentColor" d="M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2zM8.5 11.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM5 18l3.8-4.9 2.7 3.3 1.9-2.3L18.5 18H5z"/></svg>
+        </span>
+        <span class="sheet-option-text">
+          <span class="sheet-option-title">图片 / 视频</span>
+          <span class="sheet-option-sub">从相册选择照片或视频（照片生成缩略图，视频按文件发送）</span>
+        </span>
+        <svg class="chevron" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M9.3 6.7L14.6 12l-5.3 5.3 1.4 1.4L17.4 12l-6.7-6.7z"/></svg>
+      </button>
+      <button id="pick-files" class="sheet-option" type="button">
+        <span class="sheet-option-icon file-kind" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="21" height="21"><path fill="currentColor" d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm0 2.5L17.5 8H14V4.5zM8 13h8v1.6H8V13zm0 3.2h8v1.6H8v-1.6z"/></svg>
+        </span>
+        <span class="sheet-option-text">
+          <span class="sheet-option-title">全部文件</span>
+          <span class="sheet-option-sub">文档、压缩包、音频、视频等任意文件</span>
+        </span>
+        <svg class="chevron" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M9.3 6.7L14.6 12l-5.3 5.3 1.4 1.4L17.4 12l-6.7-6.7z"/></svg>
+      </button>
+    </div>
+    <p id="attach-sheet-hint" class="sheet-hint"></p>
+    <button id="attach-cancel" class="btn sheet-cancel block" type="button">取消</button>
+  </div>
+
+  <!-- 在线成员抽屉 -->
+  <aside id="online-drawer" class="drawer hidden" aria-label="在线成员">
+    <div class="drawer-head">
+      <div>
+        <h2>在线成员</h2>
+        <p id="online-sub" class="muted small">当前在线</p>
+      </div>
+      <button id="online-close" class="icon-btn" type="button" aria-label="关闭在线成员">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M18.3 5.7L12 12l6.3 6.3-1.4 1.4L10.6 13.4 4.3 19.7 2.9 18.3 9.2 12 2.9 5.7l1.4-1.4 6.3 6.3 6.3-6.3z" transform="translate(0.6 0.6) scale(0.95)"/></svg>
+      </button>
+    </div>
+    <div id="online-list" class="drawer-body"></div>
+  </aside>
+
+  <!-- 房主控制台抽屉 -->
+  <aside id="admin-drawer" class="drawer admin-drawer hidden" aria-label="房主控制台">
+    <div class="drawer-head">
+      <div>
+        <h2>房主控制台</h2>
+        <p class="muted small">管理设备、文件与房间设置</p>
+      </div>
+      <div class="drawer-head-actions">
+        <button id="admin-refresh" class="icon-btn" type="button" title="刷新当前页" aria-label="刷新当前页">
+          <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path fill="currentColor" d="M17.65 6.35A8 8 0 1 0 19.73 14h-2.08a6 6 0 1 1-1.42-6.23L13 11h7V4l-2.35 2.35z"/></svg>
+        </button>
+        <button id="admin-close" class="icon-btn" type="button" aria-label="关闭房主控制台">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M18.3 5.7L12 12l6.3 6.3-1.4 1.4L10.6 13.4 4.3 19.7 2.9 18.3 9.2 12 2.9 5.7l1.4-1.4 6.3 6.3 6.3-6.3z" transform="translate(0.6 0.6) scale(0.95)"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="admin-tabs" role="tablist">
+      <button class="admin-tab active" type="button" role="tab" data-tab="overview">概览</button>
+      <button class="admin-tab" type="button" role="tab" data-tab="devices">设备</button>
+      <button class="admin-tab" type="button" role="tab" data-tab="files">文件</button>
+      <button class="admin-tab" type="button" role="tab" data-tab="settings">设置</button>
+    </div>
+    <div id="admin-body" class="drawer-body admin-body"></div>
+  </aside>
+
+  <!-- 图片查看 -->
+  <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="查看图片">
+    <div class="lightbox-inner">
+      <div class="lightbox-top">
+        <span id="lightbox-name" class="lightbox-name"></span>
+        <div class="lightbox-actions">
+          <a id="lightbox-download" class="btn small light" href="#" download>下载原图</a>
+          <button id="lightbox-close" class="icon-btn light" type="button" aria-label="关闭图片">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M18.3 5.7L12 12l6.3 6.3-1.4 1.4L10.6 13.4 4.3 19.7 2.9 18.3 9.2 12 2.9 5.7l1.4-1.4 6.3 6.3 6.3-6.3z" transform="translate(0.6 0.6) scale(0.95)"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="lightbox-stage">
+        <img id="lightbox-img" alt="">
+        <div id="lightbox-loading" class="lightbox-loading hidden">正在加载原图…</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+</div>
+<script src="/app.js" defer></script>
+</body>
+</html>

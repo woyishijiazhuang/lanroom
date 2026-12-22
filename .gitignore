@@ -1,0 +1,5 @@
+.DS_Store
+/lanroom
+/lanroom-data/
+/dist/
+*.log
